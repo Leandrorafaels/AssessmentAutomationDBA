@@ -1,0 +1,81 @@
+--Versão do SQL Server e Service Pack/CUcrítico
+SELECT @@VERSION
+
+--Edição do SQL Server (Standard, Enterprise, Express...)
+select SERVERPROPERTY('Edition')
+
+--Collation da instância
+select SERVERPROPERTY('Collation')
+
+--Nome da instância e hostname
+select SERVERPROPERTY('ServerName')
+
+--Horário e fuso da instância
+select GETDATE()
+
+--Autenticação configurada (Windows, Mista)
+select SERVERPROPERTY('IsIntegratedSecurityOnly')
+
+--Sistema operacional e versão
+select * from sys.dm_os_windows_info
+
+--SQL Server Agent habilitado
+SELECT
+    servicename,
+    status_desc,
+    startup_type_desc
+FROM sys.dm_server_services
+WHERE servicename LIKE 'SQL Server Agent%';
+
+--Número de CPUs e núcleos configurados
+select cpu_count from sys.dm_os_sys_info
+
+--Memória RAM total e alocada ao SQL Server
+select physical_memory_kb from sys.dm_os_sys_info
+
+--Data de instalação da instância
+select name, database_id, create_date, compatibility_level, collation_name, user_access_desc, state_desc, snapshot_isolation_state_desc, recovery_model_desc from sys.databases
+
+--Configurações do sp_configure (max memory, MAXDOP, etc.)
+SELECT
+    name,
+    value_in_use
+FROM sys.configurations
+WHERE name IN
+(
+    'max server memory (MB)',
+    'min server memory (MB)',
+    'max degree of parallelism',
+    'cost threshold for parallelism',
+    'backup compression default',
+    'clr enabled',
+    'contained database authentication',
+    'lightweight pooling',
+    'optimize for ad hoc workloads',
+    'priority boost',
+    'remote admin connections',
+    'xp_cmdshell',
+    'Database Mail XPs',
+    'Agent XPs',
+    'Ole Automation Procedures',
+    'Ad Hoc Distributed Queries',
+    'cross db ownership chaining'
+)
+ORDER BY name;
+
+--Flag de trace ativas
+DBCC TRACESTATUS(-1)
+
+--Número de conexões ativas e limite
+SELECT
+    COUNT(*) AS total_connections,
+    SUM(CASE WHEN status = 'running' THEN 1 ELSE 0 END) AS running_sessions,
+    SUM(CASE WHEN is_user_process = 1 THEN 1 ELSE 0 END) AS user_sessions,
+    SUM(CASE WHEN is_user_process = 0 THEN 1 ELSE 0 END) AS system_sessions
+FROM sys.dm_exec_sessions;
+
+--Service Broker habilitado na instância
+SELECT
+    name,
+    is_broker_enabled
+FROM sys.databases;
